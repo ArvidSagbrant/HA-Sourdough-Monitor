@@ -20,7 +20,7 @@ LOG_LEVELS={'error':logging.ERROR,'info':logging.INFO,'debug':logging.DEBUG}
 
 OPTIONS_PATH=Path('/data/options.json'); ROI_OVERRIDE_PATH=Path('/data/roi.json'); DETECTION_OVERRIDE_PATH=Path('/data/detection.json'); UI_PATH=Path('/app/ui.html')
 MEDIA_ROOT=Path('/media/sourdough'); DB_PATH=Path('/data/sourdough_journal.db')
-DEVICE_ID='sourdough_monitor'; BASE_TOPIC='sourdough_monitor'; DISCOVERY_PREFIX='homeassistant'; VERSION='0.9.2'
+DEVICE_ID='sourdough_monitor'; BASE_TOPIC='sourdough_monitor'; DISCOVERY_PREFIX='homeassistant'; VERSION='0.10.0'
 MAX_PHOTO_BYTES=15*1024*1024; MAX_PHOTO_EDGE=2560
 
 class CameraError(RuntimeError): pass
@@ -58,8 +58,23 @@ PHASES=(
     ('proof_end','proof_end','Redo att baka'),
     ('baked','baked_at','Bakad'),
 )
+PHASE_BUTTONS=(
+    ('starter_used','Starter använd','mdi:shaker-outline'),
+    ('bulk_start','Start bulk','mdi:timer-play-outline'),
+    ('bulk_end','Slut bulk','mdi:timer-stop-outline'),
+    ('proof_start','Start proof','mdi:bread-slice-outline'),
+    ('proof_end','Slut proof','mdi:check-circle-outline'),
+    ('baked','Bakad','mdi:bread-slice'),
+)
 
 def now_iso(): return datetime.now().astimezone().isoformat(timespec='seconds')
+def phase_time_iso(value=None):
+    if value is None or value=='': return now_iso()
+    if not isinstance(value,str): raise ValueError('Etapptiden måste vara en ISO 8601-sträng')
+    try: parsed=datetime.fromisoformat(value.strip().replace('Z','+00:00'))
+    except ValueError as e: raise ValueError('Ogiltig etapptid') from e
+    if parsed.tzinfo is None or parsed.utcoffset() is None: raise ValueError('Etapptiden måste innehålla tidszon')
+    return parsed.astimezone().isoformat(timespec='seconds')
 @contextmanager
 def db():
     c=sqlite3.connect(DB_PATH, timeout=10); c.row_factory=sqlite3.Row
@@ -182,9 +197,10 @@ def update_bake(bid,p):
 def phase_bake(bid,phase,data=None):
     keys={phase:key for phase,key,_ in PHASES}
     if phase not in keys: raise ValueError('Okänd fas')
-    patch={'process':{keys[phase]:now_iso(), **(data or {})}}
-    if phase=='baked': patch.update(status='finished',finished_at=now_iso())
-    out=update_bake(bid,patch); add_event(bid,phase,data or {}); LOG.info('Bakfas uppdaterad: bak=%s fas=%s',bid,phase); return out
+    data=dict(data or {}); phase_at=phase_time_iso(data.pop('at',None)); process_patch=dict(data); process_patch[keys[phase]]=phase_at
+    patch={'process':process_patch}
+    if phase=='baked': patch.update(status='finished',finished_at=phase_at)
+    out=update_bake(bid,patch); add_event(bid,phase,{**data,'at':phase_at}); LOG.info('Bakfas uppdaterad: bak=%s fas=%s tid=%s',bid,phase,phase_at); return out
 def set_active_bake(bid):
     global active_bake_id
     if bid is not None: get_bake(bid)
@@ -368,6 +384,7 @@ def publish_discovery():
     publish(f'{DISCOVERY_PREFIX}/sensor/{DEVICE_ID}/timelapse/config',{'name':'Surdeg timelapse','unique_id':f'{DEVICE_ID}_timelapse','state_topic':f'{BASE_TOPIC}/state/timelapse','json_attributes_topic':f'{BASE_TOPIC}/attributes/timelapse','availability_topic':av,'device':dev,'icon':'mdi:movie-open'},True)
     publish(f'{DISCOVERY_PREFIX}/binary_sensor/{DEVICE_ID}/active/config',{'name':'Surdeg övervakning','unique_id':f'{DEVICE_ID}_active','state_topic':f'{BASE_TOPIC}/state/active','payload_on':'ON','payload_off':'OFF','availability_topic':av,'device':dev,'icon':'mdi:camera-timer'},True)
     for oid,name,icon in [('start','Starta surdeg','mdi:play'),('stop','Stoppa och bygg timelapse','mdi:stop'),('build','Bygg timelapse nu','mdi:movie-open-plus')]: publish(f'{DISCOVERY_PREFIX}/button/{DEVICE_ID}/{oid}/config',{'name':name,'unique_id':f'{DEVICE_ID}_{oid}','command_topic':f'{BASE_TOPIC}/cmd/{oid}','payload_press':'PRESS','availability_topic':av,'device':dev,'icon':icon},True)
+    for phase,name,icon in PHASE_BUTTONS: publish(f'{DISCOVERY_PREFIX}/button/{DEVICE_ID}/phase_{phase}/config',{'name':f'Etapp: {name}','unique_id':f'{DEVICE_ID}_phase_{phase}','command_topic':f'{BASE_TOPIC}/cmd/phase/{phase}','payload_press':'PRESS','availability_topic':av,'device':dev,'icon':icon},True)
     publish(av,'online',True); publish_journal_state()
 def publish_journal_state():
     if active_bake_id:
@@ -642,9 +659,15 @@ def on_disconnect(client,userdata,disconnect_flags,reason_code,properties=None):
     else: LOG.info('MQTT frånkopplad')
 def on_message(client,userdata,msg):
     if msg.payload.decode(errors='replace')!='PRESS':return
-    if msg.topic.endswith('/start'):threading.Thread(target=start_session,daemon=True).start()
-    elif msg.topic.endswith('/stop'):threading.Thread(target=stop_session,daemon=True).start()
-    elif msg.topic.endswith('/build'):threading.Thread(target=build_timelapse,daemon=True).start()
+    if msg.topic==f'{BASE_TOPIC}/cmd/start':threading.Thread(target=start_session,daemon=True).start()
+    elif msg.topic==f'{BASE_TOPIC}/cmd/stop':threading.Thread(target=stop_session,daemon=True).start()
+    elif msg.topic==f'{BASE_TOPIC}/cmd/build':threading.Thread(target=build_timelapse,daemon=True).start()
+    elif msg.topic.startswith(f'{BASE_TOPIC}/cmd/phase/'):
+        phase=msg.topic.removeprefix(f'{BASE_TOPIC}/cmd/phase/')
+        if phase not in {item[0] for item in PHASES}: LOG.warning('Okänd bakfas via MQTT: %s',phase); return
+        bid=active_bake_id
+        if not bid: LOG.warning('Kan inte sätta bakfas via MQTT: inget aktivt bak'); return
+        threading.Thread(target=phase_bake,args=(bid,phase),daemon=True).start()
 def setup_mqtt():
     global mqtt_client
     host,port,user,password,ssl=get_mqtt_service(); c=mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,client_id='sourdough-monitor',clean_session=True)

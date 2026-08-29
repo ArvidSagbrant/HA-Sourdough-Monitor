@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- Added manual date-and-time controls for all six bake phases, including timezone-aware backend validation.
+- Added six MQTT Discovery buttons for recording bake phases on the active bake directly from Home Assistant.
+
 ## 0.9.2
 
 - Added configurable `error`, `info`, and `debug` logging with normal lifecycle events at the default `info` level.

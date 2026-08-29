@@ -143,7 +143,7 @@ If detection jumps to the jar rim, narrow the ROI or search interval first. Then
 2. Enter the recipe and any known process targets, then save it.
 3. Optionally select a Home Assistant temperature sensor. Its live value replaces the manual bulk-temperature field, and readings are saved with camera measurements. Enable **Använd som standardsensor för nya bak** to assign it automatically to future bakes.
 4. Make sure the intended bake is marked as active. New bakes become active automatically; an older bake can be selected with **Gör aktivt** (**Make active**).
-5. Use the phase buttons as the bake progresses. The current stage and the time of every stage change are shown in the journal.
+5. Use the phase buttons as the bake progresses. A normal press records the current time. If you forgot a press, select the correct date and time below that phase and choose **Spara** (**Save**). The current stage and the time of every stage change are shown in the journal.
 6. Add notes, result ratings, and process or final-loaf photos when convenient.
 
 Only measurements taken while a bake is active are associated with that bake. Temperature values are recorded on the same interval as the camera measurements. If no temperature sensor is selected, the bulk temperature remains a manual journal field.
@@ -178,8 +178,11 @@ MQTT Discovery creates one device with the following entities. Entity IDs may di
 | Button | Start monitoring. |
 | Button | Stop monitoring and build the timelapse. |
 | Button | Build the current timelapse immediately. |
+| Buttons (6) | Record each bake phase on the active bake: starter used, bulk start/end, proof start/end, and baked. |
 
 All MQTT topics use the `sourdough_monitor` base topic.
+
+The six bake-phase buttons publish `PRESS` to `sourdough_monitor/cmd/phase/<phase>`, where `<phase>` is `starter_used`, `bulk_start`, `bulk_end`, `proof_start`, `proof_end`, or `baked`. They always update the bake currently marked as active; if there is no active bake, the command is ignored and a warning is logged.
 
 ## Data and media
 
