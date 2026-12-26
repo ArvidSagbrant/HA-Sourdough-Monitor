@@ -20,7 +20,7 @@ LOG_LEVELS={'error':logging.ERROR,'info':logging.INFO,'debug':logging.DEBUG}
 
 OPTIONS_PATH=Path('/data/options.json'); ROI_OVERRIDE_PATH=Path('/data/roi.json'); DETECTION_OVERRIDE_PATH=Path('/data/detection.json'); UI_PATH=Path('/app/ui.html')
 MEDIA_ROOT=Path('/media/sourdough'); DB_PATH=Path('/data/sourdough_journal.db')
-DEVICE_ID='sourdough_monitor'; BASE_TOPIC='sourdough_monitor'; DISCOVERY_PREFIX='homeassistant'; VERSION='0.10.0'
+DEVICE_ID='sourdough_monitor'; BASE_TOPIC='sourdough_monitor'; DISCOVERY_PREFIX='homeassistant'; VERSION='0.11.0'
 MAX_PHOTO_BYTES=15*1024*1024; MAX_PHOTO_EDGE=2560
 
 class CameraError(RuntimeError): pass
@@ -200,7 +200,7 @@ def phase_bake(bid,phase,data=None):
     data=dict(data or {}); phase_at=phase_time_iso(data.pop('at',None)); process_patch=dict(data); process_patch[keys[phase]]=phase_at
     patch={'process':process_patch}
     if phase=='baked': patch.update(status='finished',finished_at=phase_at)
-    out=update_bake(bid,patch); add_event(bid,phase,{**data,'at':phase_at}); LOG.info('Bakfas uppdaterad: bak=%s fas=%s tid=%s',bid,phase,phase_at); return out
+    out=update_bake(bid,patch); add_event(bid,phase,{**data,'at':phase_at}); LOG.info('Bakfas uppdaterad: bak=%s fas=%s tid=%s',bid,phase,phase_at); return enrich_bake(out)
 def set_active_bake(bid):
     global active_bake_id
     if bid is not None: get_bake(bid)
@@ -268,6 +268,7 @@ def delete_bake_photo(bid,photo_id):
 
 DETECTION_DEFAULTS={'blur_kernel':7,'sobel_kernel':3,'row_smoothing':9,'search_top_pct':5,'search_bottom_pct':95,'polarity':'both','candidate_count':4,'max_jump_pct':8}
 DETECTION_KEYS=set(DETECTION_DEFAULTS)
+ROI_KEYS=('roi_x_pct','roi_y_pct','roi_width_pct','roi_height_pct')
 
 def load_options(): return json.loads(OPTIONS_PATH.read_text())
 def validate_detection(v):
@@ -301,11 +302,11 @@ def load_roi_override():
         d=json.loads(ROI_OVERRIDE_PATH.read_text()) if ROI_OVERRIDE_PATH.exists() else {}; allowed={'roi_x_pct','roi_y_pct','roi_width_pct','roi_height_pct'}; return {k:int(v) for k,v in d.items() if k in allowed}
     except: LOG.exception('Kunde inte läsa ROI override'); return {}
 def validate_roi(v):
-    x,y,w,h=[int(round(float(v[k]))) for k in ('roi_x_pct','roi_y_pct','roi_width_pct','roi_height_pct')]
+    x,y,w,h=[int(round(float(v[k]))) for k in ROI_KEYS]
     if not(0<=x<=95 and 0<=y<=95 and 5<=w<=100 and 5<=h<=100) or x+w>100 or y+h>100: raise ValueError('Ogiltig ROI')
     return dict(roi_x_pct=x,roi_y_pct=y,roi_width_pct=w,roi_height_pct=h)
 def current_roi():
-    with cfg_lock: return {k:int(cfg[k]) for k in ('roi_x_pct','roi_y_pct','roi_width_pct','roi_height_pct')}
+    with cfg_lock: return {k:int(cfg[k]) for k in ROI_KEYS}
 def save_roi_override(v):
     clean=validate_roi(v); tmp=ROI_OVERRIDE_PATH.with_suffix('.tmp'); tmp.write_text(json.dumps(clean,indent=2)); tmp.replace(ROI_OVERRIDE_PATH)
     with cfg_lock: cfg.update(clean)
@@ -438,10 +439,10 @@ def fetch_rtsp_frame():
             time.sleep(2)
     raise CameraError(f'{last_error} efter {attempts} försök')
 def fetch_frame(): return fetch_snapshot_frame() if str(cfg.get('camera_source','snapshot')).lower()=='snapshot' else fetch_rtsp_frame()
-def roi_from_image(img):
-    h,w=img.shape[:2]; r=current_roi(); x=int(w*r['roi_x_pct']/100); y=int(h*r['roi_y_pct']/100); x2=min(w,x+int(w*r['roi_width_pct']/100)); y2=min(h,y+int(h*r['roi_height_pct']/100)); return x,y,x2,y2
-def detect_top(img, params=None, update_history=True):
-    p={**current_detection(),**(params or {})}; x1,y1,x2,y2=roi_from_image(img); crop=img[y1:y2,x1:x2]
+def roi_from_image(img, roi=None):
+    h,w=img.shape[:2]; r=current_roi() if roi is None else roi; x=int(w*r['roi_x_pct']/100); y=int(h*r['roi_y_pct']/100); x2=min(w,x+int(w*r['roi_width_pct']/100)); y2=min(h,y+int(h*r['roi_height_pct']/100)); return x,y,x2,y2
+def detect_top(img, params=None, update_history=True, *, roi=None):
+    p={**current_detection(),**(params or {})}; x1,y1,x2,y2=roi_from_image(img,roi); crop=img[y1:y2,x1:x2]
     gray=cv2.cvtColor(crop,cv2.COLOR_BGR2GRAY); blur=int(p['blur_kernel'])
     if blur>1: gray=cv2.GaussianBlur(gray,(blur,blur),0)
     grad=cv2.Sobel(gray,cv2.CV_32F,0,1,ksize=int(p['sobel_kernel']))
@@ -586,11 +587,34 @@ class Handler(BaseHTTPRequestHandler):
         if path.endswith('/api/detection') or path=='/api/detection': return self._json(200,{**current_detection(),'override_active':DETECTION_OVERRIDE_PATH.exists()})
         if path.endswith('/api/detection-preview.jpg') or path=='/api/detection-preview.jpg':
             try:
-                raw={k:qs[k][0] for k in DETECTION_KEYS if k in qs}; params=validate_detection({**current_detection(),**raw}); img=fetch_frame(); edge,_,conf,roi,candidates=detect_top(img,params,False); ann=annotate_detection(img,edge,roi,conf,candidates,params); ok,enc=cv2.imencode('.jpg',ann,[cv2.IMWRITE_JPEG_QUALITY,90]); data=enc.tobytes(); self.send_response(200); self.send_header('Content-Type','image/jpeg'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(data))); self.end_headers(); return self.wfile.write(data)
-            except Exception as e: LOG.exception('Detektionspreview misslyckades'); return self.send_error(502,str(e))
+                raw={k:qs[k][0] for k in DETECTION_KEYS if k in qs}
+                params=validate_detection({**current_detection(),**raw})
+                draft_roi={k:qs[k][0] for k in ROI_KEYS if k in qs}
+                roi=validate_roi({**current_roi(),**draft_roi}) if draft_roi else None
+            except (ValueError, OverflowError) as e:
+                return self._json(400,{'error':str(e)})
+            try:
+                img=fetch_frame()
+                edge,_,conf,bounds,candidates=detect_top(img,params,False,roi=roi)
+                ann=annotate_detection(img,edge,bounds,conf,candidates,params)
+                ok,enc=cv2.imencode('.jpg',ann,[cv2.IMWRITE_JPEG_QUALITY,90])
+                if not ok: raise CameraError('Kunde inte koda detektionsbilden')
+            except Exception:
+                LOG.exception('Detektionspreview misslyckades')
+                return self._json(502,{'error':'Kunde inte skapa en detektionsbild'})
+            data=enc.tobytes()
+            self.send_response(200)
+            self.send_header('Content-Type','image/jpeg')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length',str(len(data)))
+            self.end_headers()
+            try: self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError): pass
+            return
         if path.endswith('/api/preview.jpg') or path=='/api/preview.jpg':
             try:
                 img=fetch_frame(); ok,enc=cv2.imencode('.jpg',img,[cv2.IMWRITE_JPEG_QUALITY,88]); data=enc.tobytes(); self.send_response(200); self.send_header('Content-Type','image/jpeg'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(data))); self.end_headers(); return self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError): return
             except Exception as e:
                 LOG.exception("RTSP/Preview misslyckades")
                 return self.send_error(502,str(e)) 
@@ -623,7 +647,7 @@ class Handler(BaseHTTPRequestHandler):
             if path.endswith('/api/active-bake') or path=='/api/active-bake':
                 p=self._body(); set_active_bake(p.get('id')); return self._json(200,{'active_bake_id':active_bake_id})
             if '/api/bakes/' in path and '/phase/' in path:
-                rest=path.split('/api/bakes/',1)[1]; bid,phase=rest.split('/phase/',1); return self._json(200,phase_bake(bid,phase,self._body()))
+                rest=path.split('/api/bakes/',1)[1]; bid,phase=rest.split('/phase/',1); return self._json(200,phase_bake(unquote(bid),phase,self._body()))
             if '/api/bakes/' in path and path.endswith('/clone'):
                 bid=path.split('/api/bakes/',1)[1].rsplit('/clone',1)[0]; src=get_bake(bid); p=self._body(); return self._json(201,create_bake({'name':p.get('name') or src['name']+' kopia','recipe':src['recipe'],'bake':src['bake']}))
         except KeyError:return self._json(404,{'error':'not_found'})
@@ -633,7 +657,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._allowed(): return self.send_error(403)
         path=urlparse(self.path).path.rstrip('/')
         if '/api/bakes/' in path:
-            bid=path.split('/api/bakes/',1)[1].split('/')[0]
+            bid=unquote(path.split('/api/bakes/',1)[1].split('/')[0])
             try:return self._json(200,update_bake(bid,self._body()))
             except KeyError:return self._json(404,{'error':'not_found'})
         return self.send_error(404)
