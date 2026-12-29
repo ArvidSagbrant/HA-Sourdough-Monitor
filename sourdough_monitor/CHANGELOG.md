@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 - Add dough and starter feeding calculators with baker’s percentages, dough-size presets, and custom flour blends.
+- Open the active bake by default and put the next phase beside the current stage.
+- Add a collapsible timeline and journal sections, with save feedback next to the relevant action.
+- Preserve unsaved journal edits when recording phases and ignore stale responses when switching bakes.
+- Preview detection with the current image region before saving and move fine-tuning into advanced settings.
 
 ## 0.10.0
 

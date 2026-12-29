@@ -123,11 +123,10 @@ Place the camera where it has a fixed, unobstructed view of the starter jar. Kee
 ### 2. Calibrate the detection
 
 1. Open the add-on web UI and select **Kamera & detektion** (**Camera & detection**).
-2. Select **Uppdatera råbild** (**Refresh raw image**) and confirm that the camera image loads.
-3. Drag and resize the cyan ROI so it contains the starter and excludes as much of the jar rim, labels, reflections, and background as possible.
-4. Select **Spara ROI** (**Save ROI**).
-5. In the detection lab, adjust the search range and contrast direction until the green line follows the starter surface.
-6. Select **Spara detektion** (**Save detection**).
+2. Confirm that the camera image loads. Select **Råbild** (**Raw image**) to refresh the image or return to it after a test.
+3. Drag and resize the cyan region so it contains the starter and excludes as much of the jar rim, labels, reflections, and background as possible.
+4. Select **Testa detektion** (**Test detection**) to preview the edge using the current region. Adjust the region and check the result before selecting **Spara bildområde** (**Save image region**).
+5. If needed, open **Avancerad detektion** (**Advanced detection**) and adjust the search range and contrast direction until the green line follows the starter surface. Select **Spara detektion** (**Save detection**) to use those settings in monitoring.
 
 The detection preview uses these colours:
 
@@ -140,12 +139,12 @@ If detection jumps to the jar rim, narrow the ROI or search interval first. Then
 
 ### 3. Create a bake journal entry
 
-1. Select **Bakjournal** (**Bake journal**) and create a new bake.
-2. Enter the recipe and any known process targets, then save it.
-3. Optionally select a Home Assistant temperature sensor. Its live value replaces the manual bulk-temperature field, and readings are saved with camera measurements. Enable **Använd som standardsensor för nya bak** to assign it automatically to future bakes.
-4. Make sure the intended bake is marked as active. New bakes become active automatically; an older bake can be selected with **Gör aktivt** (**Make active**).
-5. Use the phase buttons as the bake progresses. A normal press records the current time. If you forgot a press, select the correct date and time below that phase and choose **Spara** (**Save**). The current stage and the time of every stage change are shown in the journal.
-6. Add notes, result ratings, and process or final-loaf photos when convenient.
+1. Select **Bakjournal** (**Bake journal**) to open the active bake, or select **Nytt bak** (**New bake**).
+2. Enter the recipe and any known process targets under **Recept** and **Process**, then select **Spara ändringar** (**Save changes**).
+3. Optionally select a Home Assistant temperature sensor under **Process**. Its live value replaces the manual bulk-temperature field, and readings are saved with camera measurements. Enable **Standardsensor för nya bak** to assign it automatically to future bakes.
+4. Check which bake receives measurements in the header. New bakes become active automatically. To switch, open a bake under **Alla bak** (**All bakes**) and select **Gör till aktivt bak** (**Make active**).
+5. Use the action next to the current stage to record the next phase at the current time. Open **Baktidslinje** (**Bake timeline**) to record another phase or correct an earlier time.
+6. Add notes and ratings under **Resultat** and process or final-loaf photos under **Foton**.
 
 Only measurements taken while a bake is active are associated with that bake. Temperature values are recorded on the same interval as the camera measurements. If no temperature sensor is selected, the bulk temperature remains a manual journal field.
 
@@ -256,13 +255,13 @@ docker build \
 
 Use the matching Home Assistant base image from `sourdough_monitor/build.yaml` when developing on another architecture.
 
-The calculator browser tests use Chromium and a simulated API. With Node.js installed, run:
+The journal, calculator, and calibration browser tests use Chromium and a simulated API. With Node.js installed, run:
 
 ```bash
 test_deps="$(mktemp -d)"
 npm install --prefix "$test_deps" playwright
 "$test_deps/node_modules/.bin/playwright" install chromium
-NODE_PATH="$test_deps/node_modules" node --test tests/calculators.test.cjs
+NODE_PATH="$test_deps/node_modules" node --test tests/*.test.cjs
 ```
 
 In Home Assistant, manually verify:
