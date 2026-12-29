@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+
+- Add stiff starter feeding presets for 1:2:1, 1:4:2, and 1:5:3.
+- Show hydration after feeding based on the hydration of the existing starter.
+
 ## 0.12.0
 
 - Add dough and starter feeding calculators with baker’s percentages, dough-size presets, and custom flour blends.

@@ -106,3 +106,26 @@ test('starter feeding scales in both directions and accepts decimal commas', asy
   await starter.getByLabel('Surdeg (delar)').fill('0');
   assert.equal(await starter.getByRole('table').isVisible(), false);
 });
+
+test('stiff starter presets account for the hydration of the existing starter', async t => {
+  const {page} = await setup(t);
+  await page.getByRole('button', {name: 'Kalkylatorer'}).click();
+  const starter = page.getByRole('region', {name: 'Surdegskalkylator'});
+  const presets = starter.getByRole('group', {name: 'Fast surdeg (stiff starter)'});
+  await presets.getByRole('button', {name: '1:2:1', exact: true}).click();
+  const amount = async name => starter.getByRole('row', {name}).getByRole('cell').textContent();
+  assert.equal(await amount(/Befintlig surdeg/), '30');
+  assert.equal(await amount(/Mjöl att tillsätta/), '60');
+  assert.equal(await amount(/Vatten att tillsätta/), '30');
+  await starter.getByText('Hydrering efter matning: 60 %').waitFor();
+  await starter.getByLabel('Befintlig surdegs hydrering (%)').fill('50');
+  await starter.getByText('Hydrering efter matning: 50 %').waitFor();
+  await starter.getByLabel('Beräkna från').selectOption('available');
+  await starter.getByLabel('Befintlig surdeg (g)').fill('10');
+  await presets.getByRole('button', {name: '1:4:2', exact: true}).click();
+  await starter.getByText('70 g matad surdeg').waitFor();
+  await starter.getByText('Hydrering efter matning: 50 %').waitFor();
+  await presets.getByRole('button', {name: '1:5:3', exact: true}).click();
+  await starter.getByText('90 g matad surdeg').waitFor();
+  await starter.getByText('Hydrering efter matning: 58,82 %').waitFor();
+});

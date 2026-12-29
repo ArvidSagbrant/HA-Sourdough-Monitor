@@ -288,15 +288,23 @@
         <div class="grid">
           <label id="starterTargetField">Målvikt för surdegen (g)<input id="starterTarget" inputmode="decimal" value="120"></label>
           <label id="starterAvailableField" hidden>Befintlig surdeg (g)<input id="starterAvailable" inputmode="decimal" value="24"></label>
+          <label>Befintlig surdegs hydrering (%)<input id="feedHydration" inputmode="decimal" value="100" aria-describedby="feedHydrationHelp"></label>
         </div>
+        <p id="feedHydrationHelp" class="muted status">100 % betyder lika mycket vatten som mjöl i surdegen du matar.</p>
         <fieldset class="calc-fields">
           <legend>Matningsförhållande</legend>
           <p class="muted status">Ange viktdelar i ordningen surdeg, mjöl, vatten.</p>
           <div class="actions" role="group" aria-label="Vanliga matningsförhållanden">
-            <button type="button" data-feed-ratio="1">1:1:1</button>
-            <button type="button" data-feed-ratio="2">1:2:2</button>
-            <button type="button" data-feed-ratio="5">1:5:5</button>
-            <button type="button" data-feed-ratio="10">1:10:10</button>
+            <button type="button" data-feed-ratio="1:1:1">1:1:1</button>
+            <button type="button" data-feed-ratio="1:2:2">1:2:2</button>
+            <button type="button" data-feed-ratio="1:5:5">1:5:5</button>
+            <button type="button" data-feed-ratio="1:10:10">1:10:10</button>
+          </div>
+          <p id="stiffFeedingLabel" class="muted status">Fast surdeg (stiff starter)</p>
+          <div class="actions" role="group" aria-labelledby="stiffFeedingLabel">
+            <button type="button" data-feed-ratio="1:2:1">1:2:1</button>
+            <button type="button" data-feed-ratio="1:4:2">1:4:2</button>
+            <button type="button" data-feed-ratio="1:5:3">1:5:3</button>
           </div>
           <div class="grid">
             <label>Surdeg (delar)<input id="feedStarter" inputmode="decimal" value="1"></label>
@@ -306,7 +314,10 @@
         </fieldset>
         <p id="starterCalcStatus" class="status err" role="status" hidden></p>
         <div id="starterResults" class="calc-results" hidden>
-          <p id="starterSummary" class="value" aria-live="polite"></p>
+          <div aria-live="polite">
+            <p id="starterSummary" class="value"></p>
+            <p id="fedHydration" class="muted status"></p>
+          </div>
           <table>
             <caption>Att väga upp</caption>
             <thead><tr><th scope="col">Ingrediens</th><th scope="col">Gram</th></tr></thead>
@@ -1362,6 +1373,10 @@ function decimal(input, emptyValue = NaN) {
   return Number.isFinite(number) ? number : NaN;
 }
 
+function starterFlourFraction(hydration) {
+  return 1 / (1 + hydration / 100);
+}
+
 function showCalcResult(statusId, resultId, error = '') {
   text(statusId, error);
   show(statusId, Boolean(error));
@@ -1417,14 +1432,14 @@ function calculateDough(byWeight, flourAmounts, starterHydration) {
   if (!Number.isFinite(starterHydration)) throw new Error('Ange surdegens hydrering som ett tal från 0 och uppåt.');
   if (!flourAmounts.every(Number.isFinite)) throw new Error('Ange ett giltigt värde från 0 och uppåt för varje mjölsort.');
   const addedFlour = flourAmounts.reduce((sum, amount) => sum + amount, 0);
-  const starterFlourFraction = 1 / (1 + starterHydration / 100);
+  const flourFraction = starterFlourFraction(starterHydration);
 
   if (byWeight) {
     const starter = decimal($('doughStarterGrams'));
     const water = decimal($('doughWaterGrams'));
     const salt = decimal($('doughSaltGrams'));
     if (![starter, water, salt].every(Number.isFinite)) throw new Error('Ange mängden vatten, surdeg och salt i gram.');
-    const starterFlour = starter * starterFlourFraction;
+    const starterFlour = starter * flourFraction;
     const flour = addedFlour + starterFlour;
     if (!(flour > 0)) throw new Error('Ange en deg som innehåller mjöl.');
     return {flourAmounts, starter, water, salt, flour, starterFlour, total: addedFlour + water + starter + salt};
@@ -1443,7 +1458,7 @@ function calculateDough(byWeight, flourAmounts, starterHydration) {
   // The target includes all flour and water (including the starter) plus salt.
   const flour = target / (1 + hydration + saltFraction);
   const starter = flour * starterFraction;
-  const starterFlour = starter * starterFlourFraction;
+  const starterFlour = starter * flourFraction;
   const starterWater = starter - starterFlour;
   const remainingFlour = flour - starterFlour;
   const remainingWater = flour * hydration - starterWater;
@@ -1493,25 +1508,36 @@ function updateDough() {
   }
 }
 
+const feedPartFields = ['feedStarter', 'feedFlour', 'feedWater'];
+
 function updateStarter() {
   const byAvailable = $('starterCalcMode').value === 'available';
   show('starterTargetField', !byAvailable);
   show('starterAvailableField', byAvailable);
   const weight = decimal($(byAvailable ? 'starterAvailable' : 'starterTarget'));
-  const parts = ['feedStarter', 'feedFlour', 'feedWater'].map(id => decimal($(id)));
+  const parts = feedPartFields.map(id => decimal($(id)));
+  const hydration = decimal($('feedHydration'));
   if (!(weight > 0) || !(parts[0] > 0) || !parts.every(Number.isFinite) || !(parts[1] + parts[2] > 0)) {
     showCalcResult('starterCalcStatus', 'starterResults', 'Ange en positiv vikt samt delar för surdeg och för mjöl eller vatten att tillsätta.');
+    return;
+  }
+  if (!Number.isFinite(hydration)) {
+    showCalcResult('starterCalcStatus', 'starterResults', 'Ange den befintliga surdegens hydrering som ett tal från 0 och uppåt.');
     return;
   }
   const divisor = byAvailable ? parts[0] : parts.reduce((sum, part) => sum + part, 0);
   const amounts = parts.map(part => part / divisor * weight);
   const total = byAvailable ? amounts.reduce((sum, amount) => sum + amount, 0) : weight;
-  if (!(amounts[0] > 0) || !Number.isFinite(total)) {
+  const [starter, flour, water] = amounts;
+  const starterFlour = starter * starterFlourFraction(hydration);
+  const fedHydration = (water + (starter - starterFlour)) / (flour + starterFlour) * 100;
+  if (!(starter > 0) || !Number.isFinite(total) || !Number.isFinite(fedHydration)) {
     showCalcResult('starterCalcStatus', 'starterResults', 'Mängderna är utanför beräkningsområdet.');
     return;
   }
   showCalcResult('starterCalcStatus', 'starterResults');
   text('starterSummary', `${calcNumber(total)} g matad surdeg`);
+  text('fedHydration', `Hydrering efter matning: ${calcNumber(fedHydration)} %`);
   renderAmounts('starterAmounts', ['Befintlig surdeg', 'Mjöl att tillsätta', 'Vatten att tillsätta'].map((name, index) => [name, amounts[index]]));
 }
 
@@ -1532,9 +1558,8 @@ for (const button of document.querySelectorAll('[data-dough-weight]')) {
 }
 for (const button of document.querySelectorAll('[data-feed-ratio]')) {
   button.onclick = () => {
-    setv('feedStarter', 1);
-    setv('feedFlour', button.dataset.feedRatio);
-    setv('feedWater', button.dataset.feedRatio);
+    const parts = button.dataset.feedRatio.split(':');
+    feedPartFields.forEach((id, index) => setv(id, parts[index]));
     updateStarter();
   };
 }
