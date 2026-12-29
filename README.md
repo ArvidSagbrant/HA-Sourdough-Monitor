@@ -166,6 +166,8 @@ The starter calculator uses a feeding ratio by weight in the order starter, flou
 
 Stiff starter presets include 1:2:1, 1:4:2, and 1:5:3. Enter the hydration of your existing starter to see the hydration after feeding.
 
+Both calculators round each ingredient to the nearest gram by default. Turn off **Avrunda till hela gram** to see decimals. With rounding enabled, the displayed total is the sum of the rounded weights and may differ slightly from the target.
+
 ## Home Assistant entities
 
 MQTT Discovery creates one device with the following entities. Entity IDs may differ if Home Assistant resolves a naming conflict.

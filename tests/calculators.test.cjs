@@ -36,6 +36,7 @@ async function setup(t, viewport = {width: 800, height: 900}) {
 test('dough presets and custom flour blends scale to the requested weight', async t => {
   const {page, writes} = await setup(t, {width: 320, height: 800});
   await page.getByRole('button', {name: 'Kalkylatorer'}).click();
+  await page.getByRole('checkbox', {name: 'Avrunda till hela gram'}).uncheck();
   const dough = page.getByRole('region', {name: 'Degkalkylator'});
   const target = dough.getByLabel('Målvikt för degen (g)');
   await dough.getByRole('button', {name: /2 bröd/}).click();
@@ -69,6 +70,7 @@ test('dough presets and custom flour blends scale to the requested weight', asyn
 test('dough analysis includes starter flour and water and rejects impossible hydration', async t => {
   const {page} = await setup(t);
   await page.getByRole('button', {name: 'Kalkylatorer'}).click();
+  await page.getByRole('checkbox', {name: 'Avrunda till hela gram'}).uncheck();
   const dough = page.getByRole('region', {name: 'Degkalkylator'});
   await dough.getByLabel('Beräkna från').selectOption('grams');
   await dough.getByLabel('Tillsatt vatten (g)').fill('362,5');
@@ -88,6 +90,7 @@ test('dough analysis includes starter flour and water and rejects impossible hyd
 test('starter feeding scales in both directions and accepts decimal commas', async t => {
   const {page} = await setup(t);
   await page.getByRole('button', {name: 'Kalkylatorer'}).click();
+  await page.getByRole('checkbox', {name: 'Avrunda till hela gram'}).uncheck();
   const starter = page.getByRole('region', {name: 'Surdegskalkylator'});
   await starter.getByRole('button', {name: '1:5:5'}).click();
   await starter.getByLabel('Målvikt för surdegen (g)').fill('220');
@@ -128,4 +131,25 @@ test('stiff starter presets account for the hydration of the existing starter', 
   await presets.getByRole('button', {name: '1:5:3', exact: true}).click();
   await starter.getByText('90 g matad surdeg').waitFor();
   await starter.getByText('Hydrering efter matning: 58,82 %').waitFor();
+});
+
+test('whole-gram rounding reports the sum of ingredient weights and transfers the rounded starter amount', async t => {
+  const {page} = await setup(t);
+  await page.getByRole('button', {name: 'Kalkylatorer'}).click();
+  const rounding = page.getByRole('checkbox', {name: 'Avrunda till hela gram'});
+  const dough = page.getByRole('region', {name: 'Degkalkylator'});
+  const starter = page.getByRole('region', {name: 'Surdegskalkylator'});
+  assert.equal(await rounding.isChecked(), true);
+  await dough.getByText('901 g deg · 75 % hydrering').waitFor();
+  assert.equal(await dough.getByRole('row', {name: /^Surdeg /}).getByRole('cell').first().textContent(), '102');
+  await dough.getByRole('button', {name: 'Beräkna matning för den här mängden'}).click();
+  const target = starter.getByLabel('Målvikt för surdegen (g)');
+  assert.equal(await target.inputValue(), '102');
+  await target.fill('101');
+  await starter.getByText('100 g matad surdeg').waitFor();
+  assert.equal(await starter.getByRole('row', {name: /Mjöl att tillsätta/}).getByRole('cell').textContent(), '40');
+  await rounding.uncheck();
+  await dough.getByText('900 g deg · 75 % hydrering').waitFor();
+  await starter.getByText('101 g matad surdeg').waitFor();
+  assert.equal(await starter.getByRole('row', {name: /Mjöl att tillsätta/}).getByRole('cell').textContent(), '40,4');
 });

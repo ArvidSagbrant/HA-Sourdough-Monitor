@@ -221,6 +221,10 @@
 
   <section id="calculator" aria-labelledby="calcHeading" hidden>
     <h1 id="calcHeading">Kalkylatorer</h1>
+    <div class="toolbar">
+      <label class="check"><input id="roundCalcGrams" type="checkbox" aria-describedby="roundCalcHelp" checked> Avrunda till hela gram</label>
+      <span id="roundCalcHelp" class="muted status">Varje ingrediens avrundas för sig. Summan kan avvika från målvikten.</span>
+    </div>
     <div class="calc-layout">
       <section id="doughCalc" class="card" aria-labelledby="doughHeading">
         <h2 id="doughHeading">Degkalkylator</h2>
@@ -1364,6 +1368,12 @@ viewport.addEventListener('lostpointercapture', endPan);
 
 const calcFormat = new Intl.NumberFormat('sv-SE', {maximumFractionDigits: 2});
 const calcNumber = value => value > 0 && value < 0.01 ? '< 0,01' : calcFormat.format(value);
+const roundCalcGrams = $('roundCalcGrams');
+const weighGrams = grams => roundCalcGrams.checked ? Math.round(grams) : grams;
+
+function weighTotal(total, amounts) {
+  return roundCalcGrams.checked ? amounts.reduce((sum, grams) => sum + weighGrams(grams), 0) : total;
+}
 
 function decimal(input, emptyValue = NaN) {
   const value = input.value.trim().replace(',', '.');
@@ -1384,12 +1394,13 @@ function showCalcResult(statusId, resultId, error = '') {
 }
 
 function renderAmounts(id, amounts) {
-  const rows = amounts.map(([name, ...numbers]) => {
+  const rows = amounts.map(([name, grams, ...numbers]) => {
     const row = document.createElement('tr');
     const heading = document.createElement('th');
     heading.scope = 'row';
     heading.textContent = name;
     row.append(heading);
+    row.insertCell().textContent = calcNumber(weighGrams(grams));
     for (const number of numbers) row.insertCell().textContent = calcNumber(number);
     return row;
   });
@@ -1496,12 +1507,13 @@ function updateDough() {
     if (![total, flour, totalWater, percent(totalWater), ...table.flatMap(row => row.slice(1))].every(Number.isFinite) || !(flour > 0)) {
       throw new Error('Mängderna är utanför beräkningsområdet.');
     }
-    doughStarterAmount = starter;
+    doughStarterAmount = weighGrams(starter);
+    const doughWeight = weighTotal(total, ingredients.map(([, grams]) => grams));
     showCalcResult('doughCalcStatus', 'doughResults');
-    text('doughSummary', `${calcNumber(total)} g deg · ${calcNumber(percent(totalWater))} % hydrering`);
-    text('doughTotals', `Inklusive surdegen: ${calcNumber(flour)} g mjöl och ${calcNumber(totalWater)} g vatten.`);
+    text('doughSummary', `${calcNumber(doughWeight)} g deg · ${calcNumber(percent(totalWater))} % hydrering`);
+    text('doughTotals', `Inklusive surdegen: ${calcNumber(weighGrams(flour))} g mjöl och ${calcNumber(weighGrams(totalWater))} g vatten.`);
     renderAmounts('doughAmounts', table);
-    show('useDoughStarter', starter > 0);
+    show('useDoughStarter', doughStarterAmount > 0);
   } catch (error) {
     doughStarterAmount = 0;
     showCalcResult('doughCalcStatus', 'doughResults', error.message);
@@ -1536,7 +1548,7 @@ function updateStarter() {
     return;
   }
   showCalcResult('starterCalcStatus', 'starterResults');
-  text('starterSummary', `${calcNumber(total)} g matad surdeg`);
+  text('starterSummary', `${calcNumber(weighTotal(total, amounts))} g matad surdeg`);
   text('fedHydration', `Hydrering efter matning: ${calcNumber(fedHydration)} %`);
   renderAmounts('starterAmounts', ['Befintlig surdeg', 'Mjöl att tillsätta', 'Vatten att tillsätta'].map((name, index) => [name, amounts[index]]));
 }
@@ -1545,6 +1557,10 @@ addFlour('Vetemjöl', 80, 400);
 addFlour('Rågmjöl', 20, 100);
 $('doughCalc').addEventListener('input', updateDough);
 $('starterCalc').addEventListener('input', updateStarter);
+roundCalcGrams.addEventListener('change', () => {
+  updateDough();
+  updateStarter();
+});
 $('addDoughFlour').onclick = () => {
   const input = addFlour();
   updateDough();

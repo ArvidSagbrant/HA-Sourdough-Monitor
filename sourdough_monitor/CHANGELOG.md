@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- Round dough and starter ingredient weights to the nearest gram by default, with an option to show decimals.
+
 ## 0.13.0
 
 - Add stiff starter feeding presets for 1:2:1, 1:4:2, and 1:5:3.
