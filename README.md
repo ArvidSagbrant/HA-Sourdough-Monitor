@@ -22,6 +22,7 @@ The add-on also includes a bake journal for keeping recipes, fermentation milest
 - Creates annotated frames, start/peak/end keyframes, and H.264 MP4 timelapses.
 - Can rebuild the current timelapse periodically while a session is active.
 - Automatically resumes an active monitoring session after an add-on or Home Assistant restart.
+- Includes dough and starter feeding calculators with dough-size presets and custom flour blends.
 - Includes a persistent bake journal with:
   - flour, water, starter, and salt quantities;
   - dough temperature, target bulk rise, bulk temperature, and cold-proof duration;
@@ -158,6 +159,12 @@ Only measurements taken while a bake is active are associated with that bake. Te
 
 The first detected height in each session is the baseline and is reported as 100%. Start monitoring only after the jar and camera are in their final positions. A session that was active during a restart resumes with its original baseline and frame sequence. A session stopped manually remains stopped.
 
+## Dough and starter calculators
+
+Open **Kalkylatorer** to scale a dough to a target weight or work out baker’s percentages from an existing recipe in grams. Choose a dough size or enter your own target, then add flour types and set their shares of the flour you add separately. Hydration and baker’s percentages use total flour, including the flour in the starter. Enter the starter’s hydration so the dough calculation can also account for its water.
+
+The starter calculator uses a feeding ratio by weight in the order starter, flour, water. Start with a target yield to find what to weigh out, or enter how much starter you have to find the yield. The dough calculator can pass its required starter weight directly to the feeding calculator.
+
 ## Home Assistant entities
 
 MQTT Discovery creates one device with the following entities. Entity IDs may differ if Home Assistant resolves a naming conflict.
@@ -249,7 +256,16 @@ docker build \
 
 Use the matching Home Assistant base image from `sourdough_monitor/build.yaml` when developing on another architecture.
 
-There is currently no automated test suite. At minimum, manually verify:
+The calculator browser tests use Chromium and a simulated API. With Node.js installed, run:
+
+```bash
+test_deps="$(mktemp -d)"
+npm install --prefix "$test_deps" playwright
+"$test_deps/node_modules/.bin/playwright" install chromium
+NODE_PATH="$test_deps/node_modules" node --test tests/calculators.test.cjs
+```
+
+In Home Assistant, manually verify:
 
 - snapshot and RTSP camera input as applicable;
 - ROI editing, zooming, and detection-preview settings;

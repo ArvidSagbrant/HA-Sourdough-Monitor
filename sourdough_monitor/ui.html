@@ -2,7 +2,29 @@
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sourdough Monitor</title><style>
 :root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark}body{margin:0;padding:16px;background:#111;color:#eee}.wrap{max-width:1100px;margin:auto}.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{background:#333}.tab.active{background:#03a9f4;color:#00151d}.card{background:#1c1c1c;border:1px solid #3a3a3a;border-radius:14px;padding:16px;margin-bottom:14px}h1{font-size:1.45rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 10px}.muted{color:#aaa}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}button{padding:9px 13px;border:0;border-radius:9px;font-weight:600;cursor:pointer}.primary{background:#03a9f4;color:#00151d}.secondary{background:#555;color:#fff}.danger{background:#913f3f;color:#fff}.small{padding:6px 9px;font-size:.78rem}.viewport{width:100%;overflow:hidden;line-height:0;background:#000;touch-action:none;cursor:grab}.viewport.panning{cursor:grabbing}.stage{position:relative;display:inline-block;max-width:100%;line-height:0;user-select:none;transform-origin:0 0;will-change:transform;--roi-border:3px;--roi-handle-border:2px;--roi-handle-size:18px;--roi-handle-offset:-10px}#preview{display:block;max-width:100%;height:auto}.roi{position:absolute;border:var(--roi-border) solid #00e5ff;box-sizing:border-box;background:rgba(0,229,255,.07);cursor:move}.handle{position:absolute;width:var(--roi-handle-size);height:var(--roi-handle-size);background:#00e5ff;border:var(--roi-handle-border) solid #001;box-sizing:border-box;border-radius:50%}.nw{left:var(--roi-handle-offset);top:var(--roi-handle-offset)}.ne{right:var(--roi-handle-offset);top:var(--roi-handle-offset)}.sw{left:var(--roi-handle-offset);bottom:var(--roi-handle-offset)}.se{right:var(--roi-handle-offset);bottom:var(--roi-handle-offset)}.grid{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:10px}.g2{grid-template-columns:repeat(2,minmax(150px,1fr))}label{font-size:.8rem;color:#bbb}input,textarea,select{width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid #555;background:#111;color:#eee}input:disabled{opacity:.8}textarea{min-height:90px}.status{font-size:.9rem;margin-left:auto}.ok{color:#7ee787}.err{color:#ff7b72}.hidden{display:none}.bakes{display:grid;gap:8px}.bake{border:1px solid #444;border-radius:10px;padding:10px;cursor:pointer}.bake.active{border-color:#03a9f4}.line{display:flex;justify-content:space-between;gap:10px}.rating{display:flex;gap:5px}.rating input{width:auto}.pill{background:#333;border-radius:999px;padding:3px 8px;font-size:.78rem}.stage-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px;border:1px solid #087da8;border-radius:12px;background:#102a34}.stage-title{font-size:1.2rem;font-weight:750;color:#80d8ff}.temperature-card{padding:12px;border:1px solid #444;border-radius:10px;background:#151515}.temperature-value{font-size:1.5rem;font-weight:750;color:#7ee787}.phases{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:8px}.phase-control{display:grid;grid-template-columns:1fr auto;gap:6px}.phase{grid-column:1/-1;background:#444;text-align:left}.phase.done{background:#28553a}.phase.current{outline:2px solid #03a9f4}.phase-time{display:block;margin-top:3px;font-size:.7rem;font-weight:400;color:#ccc}.phase-editor{min-width:0}.phase-editor input{font-size:.75rem;padding:6px}.stage-history{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.stage-history .pill{border:1px solid #444}.photo-heading{margin-top:18px}.photo-upload{padding:12px;border:1px dashed #555;border-radius:10px}.check{display:flex;align-items:center;gap:7px;font-size:.9rem}.check input{width:auto}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.photo{overflow:hidden;border:1px solid #444;border-radius:10px;background:#151515}.photo.featured{border-color:#03a9f4}.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080808}.photo-info{padding:9px}.photo-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.media a{color:#80d8ff}@media(max-width:700px){.grid,.g2{grid-template-columns:1fr 1fr}.phases{grid-template-columns:1fr 1fr}}@media(max-width:480px){.grid,.g2,.photos,.phases{grid-template-columns:1fr}.stage-card{align-items:flex-start;flex-direction:column}}
 input[type=range]{padding:5px 0;accent-color:#00e5ff}.control label{display:flex;justify-content:space-between}.value{color:#7ee787;font-variant-numeric:tabular-nums}
-</style></head><body><div class="wrap"><div class="tabs"><button class="tab active" data-tab="journal">Bakjournal</button><button class="tab" data-tab="camera">Kamera & detektion</button></div>
+    .calc-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+    .calc-fields { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+    .calc-fields legend { font-weight: 650; }
+    .flour-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(78px, .42fr) auto; align-items: end; gap: 8px; margin: 8px 0; }
+    .calc-results { margin-top: 16px; }
+    .calc-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .calc-results caption { padding-bottom: 6px; text-align: left; font-weight: 650; }
+    .calc-results th, .calc-results td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .calc-results :is(th, td):first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+    .calc-results tbody th { font-weight: 400; }
+    .calc-results .actions { margin-top: 12px; }
+    #calculator h1 { margin-bottom: 12px; }
+
+    .tabs { flex-wrap: wrap; }
+    [hidden] { display: none !important; }
+    #calculator .card { min-width: 0; }
+    #calculator .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); margin: 10px 0; }
+    #calculator .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #calculator input { min-width: 0; font: inherit; }
+    #calculator label { display: block; min-width: 0; }
+    @media (max-width: 680px) { .calc-layout { display: block; } }
+</style></head><body><div class="wrap"><div class="tabs"><button class="tab active" data-tab="journal" aria-pressed="true">Bakjournal</button>    <button class="tab" data-tab="calculator" aria-pressed="false">Kalkylatorer</button>
+<button class="tab" data-tab="camera" aria-pressed="false">Kamera & detektion</button></div>
 <section id="journal"><div class="card"><div class="line"><div><h1>Surdegsjournal</h1><div class="muted">Recept, process, resultat och automatiska kamera-mätningar i samma bak.</div></div><button class="primary" id="newBake">Nytt bak</button></div></div>
 <div class="grid g2"><div class="card"><h2>Bak</h2><div id="bakes" class="bakes"></div></div><div class="card"><h2 id="editTitle">Välj ett bak</h2><div id="editor" class="hidden">
 <div class="grid g2"><div><label>Namn</label><input id="name"></div><div><label>Status</label><input id="bstatus" disabled></div></div><div id="stageSummary" class="stage-card"></div><h2>Recept</h2><div class="grid"><div><label>Vetemjöl g</label><input id="wheat" type="number"></div><div><label>Fullkorn/graham g</label><input id="whole" type="number"></div><div><label>Råg g</label><input id="rye" type="number"></div><div><label>Vatten g</label><input id="water" type="number"></div><div><label>Starter g</label><input id="starter" type="number"></div><div><label>Salt g</label><input id="salt" type="number"></div></div>
@@ -10,6 +32,104 @@ input[type=range]{padding:5px 0;accent-color:#00e5ff}.control label{display:flex
 <h2>Resultat</h2><div class="grid"><div><label>Oven spring 1–5</label><input id="oven" type="number" min="1" max="5"></div><div><label>Crumb 1–5</label><input id="crumb" type="number" min="1" max="5"></div><div><label>Crust 1–5</label><input id="crust" type="number" min="1" max="5"></div><div><label>Smak 1–5</label><input id="flavour" type="number" min="1" max="5"></div></div><div><label>Anteckningar – vad testade du och hur gick det?</label><textarea id="notes"></textarea></div><div id="derived" class="muted"></div>
 <h2 class="photo-heading">Foton</h2><div class="photo-upload"><label>Välj eller ta ett foto</label><input id="photoInput" type="file" accept="image/*" multiple><div class="grid g2" style="margin-top:9px"><div><label>Bildtext (valfritt)</label><input id="photoCaption" maxlength="500" placeholder="Till exempel: Färdig limpa"></div><div class="toolbar"><label class="check"><input id="photoFeatured" type="checkbox" checked> Slutbild</label><button class="primary" id="uploadPhoto">Lägg till</button></div></div><div id="photoStatus" class="muted"></div></div><div id="photos" class="photos"></div>
 <div id="media" class="media muted"></div><div class="toolbar"><button class="primary" id="saveBake">Spara</button><button class="secondary" id="activateBake">Gör aktivt</button><button class="secondary" id="cloneBake">Kopiera recept</button><span id="jstatus" class="status"></span></div></div></div></div></section>
+  <section id="calculator" class="hidden" aria-labelledby="calcHeading">
+    <h1 id="calcHeading">Kalkylatorer</h1>
+    <div class="calc-layout">
+      <section id="doughCalc" class="card" aria-labelledby="doughHeading">
+        <h2 id="doughHeading">Degkalkylator</h2>
+        <label for="doughMode">Beräkna från</label>
+        <select id="doughMode">
+          <option value="target">Önskad degvikt och bagarprocent</option>
+          <option value="grams">Ingrediensernas vikt</option>
+        </select>
+        <div id="doughTargetFields">
+          <div class="toolbar" role="group" aria-label="Vanliga degstorlekar">
+            <button type="button" data-dough-weight="750">Litet bröd · 750 g</button>
+            <button type="button" data-dough-weight="900">1 bröd · 900 g</button>
+            <button type="button" data-dough-weight="1800">2 bröd · 1 800 g</button>
+          </div>
+          <div class="grid g2">
+            <label>Målvikt för degen (g)<input id="doughTarget" inputmode="decimal" value="900"></label>
+            <label>Hydrering (%)<input id="doughHydration" inputmode="decimal" value="75"></label>
+            <label>Surdeg (%)<input id="doughStarterPercent" inputmode="decimal" value="20"></label>
+            <label>Salt (%)<input id="doughSaltPercent" inputmode="decimal" value="2"></label>
+          </div>
+        </div>
+        <div class="grid" id="doughGramFields" hidden>
+          <label>Tillsatt vatten (g)<input id="doughWaterGrams" inputmode="decimal" value="350"></label>
+          <label>Surdeg (g)<input id="doughStarterGrams" inputmode="decimal" value="100"></label>
+          <label>Salt (g)<input id="doughSaltGrams" inputmode="decimal" value="10"></label>
+        </div>
+        <label>Surdegens hydrering (%)<input id="doughStarterHydration" inputmode="decimal" value="100" aria-describedby="doughBasis"></label>
+        <p id="doughBasis" class="muted status">Vid 100 % hydrering innehåller surdegen lika mycket mjöl som vatten. Bagarprocent räknas på allt mjöl, även mjölet i surdegen.</p>
+        <fieldset class="calc-fields">
+          <legend>Mjölblandning</legend>
+          <p id="flourShareHelp" class="muted status">Andelarna gäller mjölet du tillsätter separat och ska sammanlagt bli 100 %.</p>
+          <div id="doughFlours"></div>
+          <button type="button" id="addDoughFlour">Lägg till mjöl</button>
+        </fieldset>
+        <template id="doughFlourTemplate">
+          <div class="flour-row">
+            <label>Mjölsort<input data-flour-name maxlength="50" placeholder="T.ex. dinkel"></label>
+            <label data-flour-percent>Andel (%)<input inputmode="decimal" aria-describedby="flourShareHelp"></label>
+            <label data-flour-grams hidden>Vikt (g)<input inputmode="decimal"></label>
+            <button type="button" data-remove-flour>Ta bort</button>
+          </div>
+        </template>
+        <p id="doughCalcStatus" class="status err" role="status" hidden></p>
+        <div id="doughResults" class="calc-results" hidden>
+          <p id="doughSummary" class="value" aria-live="polite"></p>
+          <table>
+            <caption>Att väga upp</caption>
+            <thead><tr><th scope="col">Ingrediens</th><th scope="col">Gram</th><th scope="col">Bagar-%</th></tr></thead>
+            <tbody id="doughAmounts"></tbody>
+          </table>
+          <p id="doughTotals" class="muted status"></p>
+          <div class="actions">
+            <button type="button" id="useDoughStarter">Beräkna matning för den här mängden</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="starterCalc" class="card" aria-labelledby="starterHeading">
+        <h2 id="starterHeading">Surdegskalkylator</h2>
+        <label for="starterCalcMode">Beräkna från</label>
+        <select id="starterCalcMode">
+          <option value="target">Önskad mängd surdeg</option>
+          <option value="available">Mängden surdeg du har</option>
+        </select>
+        <div class="grid">
+          <label id="starterTargetField">Målvikt för surdegen (g)<input id="starterTarget" inputmode="decimal" value="120"></label>
+          <label id="starterAvailableField" hidden>Befintlig surdeg (g)<input id="starterAvailable" inputmode="decimal" value="24"></label>
+        </div>
+        <fieldset class="calc-fields">
+          <legend>Matningsförhållande</legend>
+          <p class="muted status">Ange viktdelar i ordningen surdeg, mjöl, vatten.</p>
+          <div class="actions" role="group" aria-label="Vanliga matningsförhållanden">
+            <button type="button" data-feed-ratio="1">1:1:1</button>
+            <button type="button" data-feed-ratio="2">1:2:2</button>
+            <button type="button" data-feed-ratio="5">1:5:5</button>
+            <button type="button" data-feed-ratio="10">1:10:10</button>
+          </div>
+          <div class="grid">
+            <label>Surdeg (delar)<input id="feedStarter" inputmode="decimal" value="1"></label>
+            <label>Mjöl (delar)<input id="feedFlour" inputmode="decimal" value="2"></label>
+            <label>Vatten (delar)<input id="feedWater" inputmode="decimal" value="2"></label>
+          </div>
+        </fieldset>
+        <p id="starterCalcStatus" class="status err" role="status" hidden></p>
+        <div id="starterResults" class="calc-results" hidden>
+          <p id="starterSummary" class="value" aria-live="polite"></p>
+          <table>
+            <caption>Att väga upp</caption>
+            <thead><tr><th scope="col">Ingrediens</th><th scope="col">Gram</th></tr></thead>
+            <tbody id="starterAmounts"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
 <section id="camera" class="hidden"><div class="card"><h1>Sourdough Monitor – kamerakalibrering</h1><div class="muted">Placera burken och dra den cyan rutan över området OpenCV ska analysera.</div><div class="toolbar"><button class="primary" id="refresh">Uppdatera råbild</button><button class="secondary" id="testDetection">Testa detektion</button><button class="secondary" id="zoomOut" title="Zooma ut">−</button><button class="secondary" id="zoomIn" title="Zooma in">+</button><button class="secondary" id="zoomReset">Anpassa bild</button><span id="zoomLevel" class="pill">100%</span><label><input id="auto" type="checkbox" style="width:auto"> auto 5 s</label><span id="source" class="muted"></span><span id="status" class="status"></span></div><div class="viewport" id="viewport"><div class="stage" id="stage"><img id="preview" alt="Kamerapreview"><div class="roi" id="roi"><i class="handle nw"></i><i class="handle ne"></i><i class="handle sw"></i><i class="handle se"></i></div></div></div><div class="muted" style="margin-top:8px">Zooma med mushjulet eller nypgest. Dra bilden för att panorera när den är inzoomad.</div><div class="grid"><div><label>X %</label><input id="x" type="number"></div><div><label>Y %</label><input id="y" type="number"></div><div><label>Bredd %</label><input id="w" type="number"></div><div><label>Höjd %</label><input id="h" type="number"></div></div><div class="toolbar"><button class="primary" id="saveRoi">Spara ROI</button><button class="secondary" id="reset">Återställ YAML-värden</button></div></div>
 <div class="card"><h2>Detektionslabb</h2><div class="muted">Grön linje är vald degkant, orange linjer är andra kandidater och blå linjer avgränsar sökområdet. Reglagen testas direkt; övervakningen ändras först när du sparar.</div><div class="grid" style="margin-top:14px"><div class="control"><label>Utsmetning <span id="blurVal" class="value"></span></label><input id="blur_kernel" type="range" min="1" max="31" step="2"></div><div class="control"><label>Sobel-kärna <span id="sobelVal" class="value"></span></label><input id="sobel_kernel" type="range" min="1" max="7" step="2"></div><div class="control"><label>Radutjämning <span id="smoothVal" class="value"></span></label><input id="row_smoothing" type="range" min="1" max="51" step="2"></div><div><label>Kontrastriktning</label><select id="polarity"><option value="both">Båda riktningar</option><option value="dark_to_light">Mörkt → ljust nedåt</option><option value="light_to_dark">Ljust → mörkt nedåt</option></select></div><div class="control"><label>Sök från <span id="topVal" class="value"></span></label><input id="search_top_pct" type="range" min="0" max="90"></div><div class="control"><label>Sök till <span id="bottomVal" class="value"></span></label><input id="search_bottom_pct" type="range" min="10" max="100"></div><div class="control"><label>Max hopp <span id="jumpVal" class="value"></span></label><input id="max_jump_pct" type="range" min="0" max="50"></div><div class="control"><label>Visa kandidater <span id="candidateVal" class="value"></span></label><input id="candidate_count" type="range" min="1" max="8"></div></div><div class="toolbar"><button class="primary" id="saveDetection">Spara detektion</button><button class="secondary" id="resetDetection">Återställ standard</button><span id="dstatus" class="status"></span></div></div></section></div>
 <script>
@@ -26,5 +146,214 @@ $('uploadPhoto').onclick=async()=>{const files=[...$('photoInput').files];if(!se
 $('newBake').onclick=async()=>{const b=await post('api/bakes',{name:'Nytt surdegsbröd'});await loadBakes();openBake(b.id)};$('saveBake').onclick=async()=>{if(!selected)return;msg('jstatus','Sparar…');const sensor=$('temperatureSensor').value,process={dough_temp_c:n('doughTemp'),bulk_rise_percent:n('bulkRise'),cold_proof_h:n('coldProof'),temperature_sensor_entity_id:sensor||null};if(!sensor)process.bulk_temp_c=n('bulkTemp');await patch(bakeUrl(),{name:$('name').value,recipe:recipe(),process,result:{oven_spring:n('oven'),crumb:n('crumb'),crust:n('crust'),flavour:n('flavour')},notes:$('notes').value});msg('jstatus','Sparat','ok');await loadBakes();openBake(selected)};$('temperatureSensor').onchange=()=>{if(!currentBake)return;currentBake.process.temperature_sensor_entity_id=$('temperatureSensor').value||null;renderTemperature(currentBake)};$('defaultTemperatureSensor').onchange=async()=>{const checked=$('defaultTemperatureSensor').checked,sensor=$('temperatureSensor').value;if(checked&&!sensor){$('defaultTemperatureSensor').checked=false;msg('jstatus','Välj en temperatursensor först','err');return}try{const result=await post('api/default-temperature-sensor',{id:checked?sensor:null});defaultTemperatureSensor=result.default_temperature_sensor_entity_id||null;renderTemperature(currentBake);msg('jstatus',checked?'Standardsensor sparad':'Standardsensor borttagen','ok')}catch(e){$('defaultTemperatureSensor').checked=!checked;msg('jstatus',e.message,'err')}};$('refreshTemperature').onclick=async()=>{if(!selected)return;await loadTemperatureSensors($('temperatureSensor').value);renderTemperature(currentBake);msg('jstatus','Sensorvärden uppdaterade','ok')};$('activateBake').onclick=async()=>{if(!selected)return;await post('api/active-bake',{id:selected});await loadBakes();msg('jstatus','Aktivt bak','ok')};$('cloneBake').onclick=async()=>{if(!selected)return;const b=await post(bakeUrl('/clone'),{});await loadBakes();openBake(b.id)};document.querySelectorAll('[data-phase]').forEach(e=>e.onclick=async()=>{if(!selected)return;try{await post(bakeUrl(`/phase/${e.dataset.phase}`),{});msg('jstatus',`${e.dataset.label}: aktuell tid sparad`,'ok');await Promise.all([openBake(selected),loadBakes()])}catch(error){msg('jstatus',error.message,'err')}});document.querySelectorAll('[data-save-phase]').forEach(e=>e.onclick=async()=>{if(!selected)return;try{const input=document.querySelector(`[data-phase-time="${e.dataset.savePhase}"]`);await post(bakeUrl(`/phase/${e.dataset.savePhase}`),{at:phaseTime(input.value)});msg('jstatus','Etapptiden sparad','ok');await Promise.all([openBake(selected),loadBakes()])}catch(error){msg('jstatus',error.message,'err')}});
 // ROI
 const img=$('preview'),stage=$('stage'),box=$('roi'),viewport=$('viewport');function clampPan(){const minX=Math.min(0,viewport.clientWidth-stage.offsetWidth*zoom),minY=Math.min(0,viewport.clientHeight-stage.offsetHeight*zoom);panX=Math.max(minX,Math.min(0,panX));panY=Math.max(minY,Math.min(0,panY))}function applyZoom(){clampPan();stage.style.setProperty('--roi-border',3/zoom+'px');stage.style.setProperty('--roi-handle-border',2/zoom+'px');stage.style.setProperty('--roi-handle-size',18/zoom+'px');stage.style.setProperty('--roi-handle-offset',-10/zoom+'px');stage.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;$('zoomLevel').textContent=Math.round(zoom*100)+'%'}function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){next=Math.max(1,Math.min(8,next));const factor=next/zoom;panX=cx-(cx-panX)*factor;panY=cy-(cy-panY)*factor;zoom=next;applyZoom()}function resetZoom(){zoom=1;panX=panY=0;applyZoom()}function imageLoaded(statusId,text){applyZoom();msg(statusId,text,'ok')}function vals(){return{roi_x_pct:+$('x').value,roi_y_pct:+$('y').value,roi_width_pct:+$('w').value,roi_height_pct:+$('h').value}}function render(){const v=vals();box.style.left=v.roi_x_pct+'%';box.style.top=v.roi_y_pct+'%';box.style.width=v.roi_width_pct+'%';box.style.height=v.roi_height_pct+'%'}function sync(v){setv('x',Math.round(v.roi_x_pct));setv('y',Math.round(v.roi_y_pct));setv('w',Math.round(v.roi_width_pct));setv('h',Math.round(v.roi_height_pct));render()}async function cfg(){const j=await api('api/config');$('source').textContent=j.camera_source+' · '+j.camera_url;sync(j);syncDetection(await api('api/detection'))}async function refresh(){box.classList.remove('hidden');msg('status','Hämtar bild…');img.onload=()=>imageLoaded('status',img.naturalWidth+'×'+img.naturalHeight);img.onerror=()=>msg('status','Preview misslyckades','err');img.src='api/preview.jpg?t='+Date.now()}function detectionVals(){return{blur_kernel:+$('blur_kernel').value,sobel_kernel:+$('sobel_kernel').value,row_smoothing:+$('row_smoothing').value,search_top_pct:+$('search_top_pct').value,search_bottom_pct:+$('search_bottom_pct').value,max_jump_pct:+$('max_jump_pct').value,polarity:$('polarity').value,candidate_count:+$('candidate_count').value}}function updateLabels(){$('blurVal').textContent=$('blur_kernel').value;$('sobelVal').textContent=$('sobel_kernel').value;$('smoothVal').textContent=$('row_smoothing').value;$('topVal').textContent=$('search_top_pct').value+'%';$('bottomVal').textContent=$('search_bottom_pct').value+'%';$('jumpVal').textContent=$('max_jump_pct').value==='0'?'Av':$('max_jump_pct').value+'%';$('candidateVal').textContent=$('candidate_count').value}function syncDetection(v){Object.keys(detectionVals()).forEach(k=>setv(k,v[k]));updateLabels()}function testDetection(){clearTimeout(previewTimer);previewTimer=setTimeout(()=>{box.classList.add('hidden');const q=new URLSearchParams(detectionVals());msg('dstatus','Analyserar…');img.onload=()=>imageLoaded('dstatus','Live-resultat');img.onerror=()=>msg('dstatus','Kunde inte analysera','err');img.src='api/detection-preview.jpg?'+q+'&t='+Date.now()},180)}['blur_kernel','sobel_kernel','row_smoothing','search_top_pct','search_bottom_pct','max_jump_pct','polarity','candidate_count'].forEach(k=>$(k).addEventListener('input',()=>{updateLabels();testDetection()}));['x','y','w','h'].forEach(k=>$(k).addEventListener('input',render));box.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();box.setPointerCapture(e.pointerId);let mode='move';for(const c of ['nw','ne','sw','se'])if(e.target.classList.contains(c))mode=c;drag={sx:e.clientX,sy:e.clientY,start:vals(),rect:stage.getBoundingClientRect(),mode}});box.addEventListener('pointermove',e=>{if(!drag)return;let x=drag.start.roi_x_pct,y=drag.start.roi_y_pct,w=drag.start.roi_width_pct,h=drag.start.roi_height_pct,dx=(e.clientX-drag.sx)/drag.rect.width*100,dy=(e.clientY-drag.sy)/drag.rect.height*100,m=drag.mode;if(m==='move'){x+=dx;y+=dy}else{if(m.includes('w')){x+=dx;w-=dx}if(m.includes('e'))w+=dx;if(m.includes('n')){y+=dy;h-=dy}if(m.includes('s'))h+=dy}w=Math.max(5,Math.min(w,100-x));h=Math.max(5,Math.min(h,100-y));x=Math.max(0,Math.min(x,100-w));y=Math.max(0,Math.min(y,100-h));sync({roi_x_pct:x,roi_y_pct:y,roi_width_pct:w,roi_height_pct:h})});box.addEventListener('pointerup',()=>drag=null);viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();zoomAt(zoom*(e.deltaY<0?1.2:1/1.2),e.clientX-r.left,e.clientY-r.top)},{passive:false});viewport.addEventListener('pointerdown',e=>{if(e.target.closest('.roi'))return;e.preventDefault();viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){panDrag={x:e.clientX,y:e.clientY,panX,panY};viewport.classList.add('panning')}else if(pointers.size===2){const p=[...pointers.values()],mid={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};pinch={distance:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),zoom,panX,panY,mid,contentX:(mid.x-viewport.getBoundingClientRect().left-panX)/zoom,contentY:(mid.y-viewport.getBoundingClientRect().top-panY)/zoom}}});viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinch){const p=[...pointers.values()],r=viewport.getBoundingClientRect(),midX=(p[0].x+p[1].x)/2-r.left,midY=(p[0].y+p[1].y)/2-r.top;zoom=Math.max(1,Math.min(8,pinch.zoom*Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)/Math.max(1,pinch.distance)));panX=midX-pinch.contentX*zoom;panY=midY-pinch.contentY*zoom;applyZoom()}else if(panDrag&&zoom>1){panX=panDrag.panX+e.clientX-panDrag.x;panY=panDrag.panY+e.clientY-panDrag.y;applyZoom()}});function endPan(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;if(!pointers.size){panDrag=null;viewport.classList.remove('panning')}}viewport.addEventListener('pointerup',endPan);viewport.addEventListener('pointercancel',endPan);$('zoomIn').onclick=()=>zoomAt(zoom*1.25);$('zoomOut').onclick=()=>zoomAt(zoom/1.25);$('zoomReset').onclick=resetZoom;window.addEventListener('resize',applyZoom);$('refresh').onclick=refresh;$('testDetection').onclick=testDetection;$('auto').onchange=e=>{clearInterval(timer);if(e.target.checked)timer=setInterval(testDetection,5000)};$('saveRoi').onclick=async()=>{sync(await post('api/roi',vals()));msg('status','ROI sparad','ok')};$('reset').onclick=async()=>{const j=await api('api/roi',{method:'DELETE'});sync(j);msg('status','Återställd','ok')};$('saveDetection').onclick=async()=>{syncDetection(await post('api/detection',detectionVals()));msg('dstatus','Sparat – används av övervakningen','ok');testDetection()};$('resetDetection').onclick=async()=>{syncDetection(await api('api/detection',{method:'DELETE'}));msg('dstatus','Standardvärden återställda','ok');testDetection()};
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));$('journal').classList.toggle('hidden',t.dataset.tab!=='journal');$('camera').classList.toggle('hidden',t.dataset.tab!=='camera');if(t.dataset.tab==='camera')cfg().then(refresh)});loadBakes();
+const show = (id, value) => { $(id).hidden = !value; };
+const text = (id, value) => { $(id).textContent = value; };
+const calcFormat = new Intl.NumberFormat('sv-SE', {maximumFractionDigits: 2});
+const calcNumber = value => value > 0 && value < 0.01 ? '< 0,01' : calcFormat.format(value);
+
+function decimal(input, emptyValue = NaN) {
+  const value = input.value.trim().replace(',', '.');
+  if (!value) return emptyValue;
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return NaN;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : NaN;
+}
+
+function showCalcResult(statusId, resultId, error = '') {
+  text(statusId, error);
+  show(statusId, Boolean(error));
+  show(resultId, !error);
+}
+
+function renderAmounts(id, amounts) {
+  const rows = amounts.map(([name, ...numbers]) => {
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = name;
+    row.append(heading);
+    for (const number of numbers) row.insertCell().textContent = calcNumber(number);
+    return row;
+  });
+  $(id).replaceChildren(...rows);
+}
+
+const flourList = $('doughFlours');
+
+function updateFlourRows(byWeight) {
+  const rows = Array.from(flourList.children);
+  for (const [index, row] of rows.entries()) {
+    row.querySelector('[data-flour-percent]').hidden = byWeight;
+    row.querySelector('[data-flour-grams]').hidden = !byWeight;
+    row.querySelector('[data-flour-name]').setAttribute('aria-label', `Mjölsort ${index + 1}`);
+    row.querySelector('[data-flour-percent] input').setAttribute('aria-label', `Andel för mjöl ${index + 1} (%)`);
+    row.querySelector('[data-flour-grams] input').setAttribute('aria-label', `Vikt för mjöl ${index + 1} (g)`);
+    const remove = row.querySelector('[data-remove-flour]');
+    remove.disabled = rows.length === 1;
+    remove.setAttribute('aria-label', `Ta bort mjöl ${index + 1}`);
+  }
+}
+
+function addFlour(name = '', share = '', grams = '') {
+  const row = $('doughFlourTemplate').content.firstElementChild.cloneNode(true);
+  const nameInput = row.querySelector('[data-flour-name]');
+  nameInput.value = name;
+  row.querySelector('[data-flour-percent] input').value = share;
+  row.querySelector('[data-flour-grams] input').value = grams;
+  row.querySelector('[data-remove-flour]').onclick = () => {
+    const neighbor = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    updateDough();
+    neighbor.querySelector('[data-flour-name]').focus();
+  };
+  flourList.append(row);
+  return nameInput;
+}
+
+function calculateDough(byWeight, flourAmounts, starterHydration) {
+  if (!Number.isFinite(starterHydration)) throw new Error('Ange surdegens hydrering som ett tal från 0 och uppåt.');
+  if (!flourAmounts.every(Number.isFinite)) throw new Error('Ange ett giltigt värde från 0 och uppåt för varje mjölsort.');
+  const addedFlour = flourAmounts.reduce((sum, amount) => sum + amount, 0);
+  const starterFlourFraction = 1 / (1 + starterHydration / 100);
+
+  if (byWeight) {
+    const starter = decimal($('doughStarterGrams'));
+    const water = decimal($('doughWaterGrams'));
+    const salt = decimal($('doughSaltGrams'));
+    if (![starter, water, salt].every(Number.isFinite)) throw new Error('Ange mängden vatten, surdeg och salt i gram.');
+    const starterFlour = starter * starterFlourFraction;
+    const flour = addedFlour + starterFlour;
+    if (!(flour > 0)) throw new Error('Ange en deg som innehåller mjöl.');
+    return {flourAmounts, starter, water, salt, flour, starterFlour, total: addedFlour + water + starter + salt};
+  }
+
+  const target = decimal($('doughTarget'));
+  const hydration = decimal($('doughHydration')) / 100;
+  const starterFraction = decimal($('doughStarterPercent')) / 100;
+  const saltFraction = decimal($('doughSaltPercent')) / 100;
+  if (!(target > 0) || ![hydration, starterFraction, saltFraction].every(Number.isFinite)) {
+    throw new Error('Ange en positiv målvikt och giltiga värden för hydrering, surdeg och salt.');
+  }
+  if (Math.abs(addedFlour - 100) > 1e-8) {
+    throw new Error(`Mjölblandningen summerar till ${calcNumber(addedFlour)} %. Justera andelarna till 100 %.`);
+  }
+  // The target includes all flour and water (including the starter) plus salt.
+  const flour = target / (1 + hydration + saltFraction);
+  const starter = flour * starterFraction;
+  const starterFlour = starter * starterFlourFraction;
+  const starterWater = starter - starterFlour;
+  const remainingFlour = flour - starterFlour;
+  const remainingWater = flour * hydration - starterWater;
+  const tolerance = 8 * Number.EPSILON * Math.max(flour, starter);
+  if (remainingFlour < -tolerance || remainingWater < -tolerance) {
+    throw new Error('Surdegen innehåller mer mjöl eller vatten än receptet tillåter. Justera mängden surdeg eller hydreringen.');
+  }
+  return {
+    flourAmounts: flourAmounts.map(share => share / addedFlour * Math.max(0, remainingFlour)),
+    starter, water: Math.max(0, remainingWater), salt: flour * saltFraction, flour, starterFlour, total: target,
+  };
+}
+
+let doughStarterAmount = 0;
+
+function updateDough() {
+  const byWeight = $('doughMode').value === 'grams';
+  show('doughTargetFields', !byWeight);
+  show('doughGramFields', byWeight);
+  show('flourShareHelp', !byWeight);
+  updateFlourRows(byWeight);
+  const flourRows = Array.from(flourList.children);
+  const flourAmounts = flourRows.map(row => decimal(row.querySelector(byWeight ? '[data-flour-grams] input' : '[data-flour-percent] input'), 0));
+  try {
+    const {flour, flourAmounts: amounts, starter, starterFlour, water, salt, total} =
+      calculateDough(byWeight, flourAmounts, decimal($('doughStarterHydration')));
+    const totalWater = water + (starter - starterFlour);
+    const percent = amount => amount / flour * 100;
+    const ingredients = amounts.map((amount, index) => {
+      const name = flourRows[index].querySelector('[data-flour-name]').value.trim();
+      return [name || `Mjöl ${index + 1}`, amount];
+    });
+    ingredients.push(['Tillsatt vatten', water], ['Surdeg', starter], ['Salt', salt]);
+    const table = ingredients.map(([name, grams]) => [name, grams, percent(grams)]);
+    if (![total, flour, totalWater, percent(totalWater), ...table.flatMap(row => row.slice(1))].every(Number.isFinite) || !(flour > 0)) {
+      throw new Error('Mängderna är utanför beräkningsområdet.');
+    }
+    doughStarterAmount = starter;
+    showCalcResult('doughCalcStatus', 'doughResults');
+    text('doughSummary', `${calcNumber(total)} g deg · ${calcNumber(percent(totalWater))} % hydrering`);
+    text('doughTotals', `Inklusive surdegen: ${calcNumber(flour)} g mjöl och ${calcNumber(totalWater)} g vatten.`);
+    renderAmounts('doughAmounts', table);
+    show('useDoughStarter', starter > 0);
+  } catch (error) {
+    doughStarterAmount = 0;
+    showCalcResult('doughCalcStatus', 'doughResults', error.message);
+  }
+}
+
+function updateStarter() {
+  const byAvailable = $('starterCalcMode').value === 'available';
+  show('starterTargetField', !byAvailable);
+  show('starterAvailableField', byAvailable);
+  const weight = decimal($(byAvailable ? 'starterAvailable' : 'starterTarget'));
+  const parts = ['feedStarter', 'feedFlour', 'feedWater'].map(id => decimal($(id)));
+  if (!(weight > 0) || !(parts[0] > 0) || !parts.every(Number.isFinite) || !(parts[1] + parts[2] > 0)) {
+    showCalcResult('starterCalcStatus', 'starterResults', 'Ange en positiv vikt samt delar för surdeg och för mjöl eller vatten att tillsätta.');
+    return;
+  }
+  const divisor = byAvailable ? parts[0] : parts.reduce((sum, part) => sum + part, 0);
+  const amounts = parts.map(part => part / divisor * weight);
+  const total = byAvailable ? amounts.reduce((sum, amount) => sum + amount, 0) : weight;
+  if (!(amounts[0] > 0) || !Number.isFinite(total)) {
+    showCalcResult('starterCalcStatus', 'starterResults', 'Mängderna är utanför beräkningsområdet.');
+    return;
+  }
+  showCalcResult('starterCalcStatus', 'starterResults');
+  text('starterSummary', `${calcNumber(total)} g matad surdeg`);
+  renderAmounts('starterAmounts', ['Befintlig surdeg', 'Mjöl att tillsätta', 'Vatten att tillsätta'].map((name, index) => [name, amounts[index]]));
+}
+
+addFlour('Vetemjöl', 80, 400);
+addFlour('Rågmjöl', 20, 100);
+$('doughCalc').addEventListener('input', updateDough);
+$('starterCalc').addEventListener('input', updateStarter);
+$('addDoughFlour').onclick = () => {
+  const input = addFlour();
+  updateDough();
+  input.focus();
+};
+for (const button of document.querySelectorAll('[data-dough-weight]')) {
+  button.onclick = () => {
+    setv('doughTarget', button.dataset.doughWeight);
+    updateDough();
+  };
+}
+for (const button of document.querySelectorAll('[data-feed-ratio]')) {
+  button.onclick = () => {
+    setv('feedStarter', 1);
+    setv('feedFlour', button.dataset.feedRatio);
+    setv('feedWater', button.dataset.feedRatio);
+    updateStarter();
+  };
+}
+$('useDoughStarter').onclick = () => {
+  setv('starterCalcMode', 'target');
+  const grams = doughStarterAmount < 0.01 ? doughStarterAmount : Number(doughStarterAmount.toFixed(2));
+  setv('starterTarget', String(grams).replace('.', ','));
+  updateStarter();
+  $('starterTarget').focus();
+};
+updateDough();
+updateStarter();
+
+for (const tab of document.querySelectorAll('.tab')) {
+  tab.onclick = () => {
+    for (const button of document.querySelectorAll('.tab')) {
+      button.classList.toggle('active', button === tab);
+      button.setAttribute('aria-pressed', String(button === tab));
+      $(button.dataset.tab).classList.toggle('hidden', button !== tab);
+    }
+    if (tab.dataset.tab === 'camera') cfg().then(refresh);
+  };
+}
+loadBakes();
 </script></body></html>

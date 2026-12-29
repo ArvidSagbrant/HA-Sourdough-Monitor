@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add dough and starter feeding calculators with baker’s percentages, dough-size presets, and custom flour blends.
+
 ## 0.10.0
 
 - Added manual date-and-time controls for all six bake phases, including timezone-aware backend validation.
