@@ -40,7 +40,7 @@ The add-on also includes a bake journal for keeping recipes, fermentation milest
 1. The add-on retrieves a still image from the configured snapshot or RTSP source.
 2. It crops the image to the selected ROI.
 3. OpenCV analyses horizontal contrast changes to find the most likely top edge of the starter.
-4. The detected starter height is compared with the first measurement of the session, which becomes the 100% baseline.
+4. The detected starter height is compared with the session's 100% baseline, which can adjust once if the dough settles early.
 5. Measurements and an annotated preview are published over MQTT and, when a bake is active, stored in the journal database.
 6. Annotated frames are saved and later combined into a timelapse with FFmpeg.
 
@@ -156,7 +156,13 @@ Only measurements taken while a bake is active are associated with that bake. Te
 4. Press **Stoppa och bygg timelapse** when finished.
 5. Open Home Assistant's Media browser and browse to the `sourdough` directory to view generated media.
 
-The first detected height in each session is the baseline and is reported as 100%. Start monitoring only after the jar and camera are in their final positions. A session that was active during a restart resumes with its original baseline and frame sequence. A session stopped manually remains stopped.
+The first detected height in each session is reported as 100%. During the first 30 minutes, the app looks for three consecutive confident measurements that are each at least 5% below the initial height. If the spread between those readings is at most 3% of the initial height, the latest reading becomes the new 100% for the rest of the session. A confident rise of at least 5% also locks the baseline. Previously recorded measurements and images retain their original readings.
+
+Start monitoring only after the jar and camera are in their final positions. A session that was active during a restart resumes with its saved baseline and frame sequence. A session stopped manually remains stopped.
+
+Open the **Jäsning** tab in the add-on web UI during monitoring to see recent measurements and a projected growth curve. Choose **+50 %**, **Fördubbling** (+100%), or enter a custom goal. The graph shows the percentage increase from the current baseline. If the baseline adjusts after settling, the forecast starts from the new baseline.
+
+The estimate uses the recent growth rate and needs at least five reliable measurements spanning 20 minutes, with a clear upward trend. It refreshes every 30 seconds in the **Jäsning** tab and shows a projected target time when the goal is expected within six hours.
 
 ## Dough and starter calculators
 
@@ -225,8 +231,16 @@ Back up both the add-on data and `/media/sourdough` if the journal and generated
 ├── repository.yaml                 # Home Assistant add-on repository metadata
 ├── README.md
 └── sourdough_monitor/
-    ├── app.py                      # Monitoring, OpenCV, MQTT, journal API, and web server
-    ├── ui.html                     # Dependency-free web UI
+    ├── app.py                      # Application startup and monitoring loop
+    ├── camera.py                   # Camera capture, edge detection, and overlays
+    ├── home_assistant.py           # Supervisor and temperature sensor API
+    ├── journal.py                  # SQLite journal, measurements, and photos
+    ├── mqtt_integration.py         # MQTT discovery, commands, and state
+    ├── session.py                  # Session recovery, frame storage, and timelapse
+    ├── settings.py                 # Configuration and calibration settings
+    ├── web.py                      # HTTP API and static UI files
+    ├── ui.html                     # Web UI markup and styles
+    ├── ui*.js                      # Browser modules for the journal, camera, and calculators
     ├── config.yaml                 # Add-on metadata, options, and schema
     ├── build.yaml                  # Architecture-specific base images
     ├── Dockerfile                  # Add-on image
@@ -241,7 +255,7 @@ The application is intentionally small and currently has no separate build step 
 1. Fork and clone the repository.
 2. Create a branch for the change.
 3. Edit files under `sourdough_monitor/`.
-4. Keep the version in `sourdough_monitor/config.yaml` and the `VERSION` constant in `sourdough_monitor/app.py` in sync when preparing a release.
+4. Keep the version in `sourdough_monitor/config.yaml` and the `VERSION` constant in `sourdough_monitor/settings.py` in sync when preparing a release.
 5. Add user-visible changes to `sourdough_monitor/CHANGELOG.md`.
 6. Validate the Python source and add-on metadata.
 7. Copy or symlink the add-on directory into a Home Assistant development instance and test camera access, MQTT Discovery, ingress, persistence, and media generation.
@@ -249,7 +263,7 @@ The application is intentionally small and currently has no separate build step 
 Useful local checks include:
 
 ```bash
-python3 -m py_compile sourdough_monitor/app.py
+python3 -m compileall -q sourdough_monitor
 git diff --check
 docker build \
   --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.22 \
@@ -258,6 +272,12 @@ docker build \
 ```
 
 Use the matching Home Assistant base image from `sourdough_monitor/build.yaml` when developing on another architecture.
+
+The backend tests use temporary SQLite and media directories and simulated camera input. With the Python dependencies from the Dockerfile installed, run:
+
+```bash
+PYTHONPATH=sourdough_monitor python3 -m unittest discover -s tests -p 'test_*.py'
+```
 
 The journal, calculator, and calibration browser tests use Chromium and a simulated API. With Node.js installed, run:
 

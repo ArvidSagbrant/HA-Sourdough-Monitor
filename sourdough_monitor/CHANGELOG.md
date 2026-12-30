@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0
+
+- Adjust the 100% baseline once when the dough settles in the first 30 minutes. Keep the adjusted baseline across restarts.
+- Add a fermentation tab with recent measurements, a projected growth curve, and estimated times to reach 50% rise, doubling, or a custom target.
+- Preserve in-progress monitoring data when a frame fails to save, and keep timelapse media linked to the correct bake.
+
 ## 0.13.1
 
 - Round dough and starter ingredient weights to the nearest gram by default, with an option to show decimals.

@@ -25,6 +25,9 @@ async function setup(t, viewport = {width: 800, height: 900}) {
     const {pathname} = new URL(request.url());
     if (request.method() !== 'GET') writes.push(request.method());
     if (pathname === '/') return route.fulfill({contentType: 'text/html', body: ui});
+    if (/^\/ui(?:-common|-journal|-camera|-calculators|-forecast)?\.js$/.test(pathname)) {
+      return route.fulfill({contentType: 'text/javascript', path: join(__dirname, '../sourdough_monitor', pathname.slice(1))});
+    }
     if (pathname === '/api/config') return route.fulfill({json: {}});
     if (pathname === '/api/bakes') return route.fulfill({json: []});
     return route.fulfill({status: 404});

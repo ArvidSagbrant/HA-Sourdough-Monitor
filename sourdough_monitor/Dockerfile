@@ -16,8 +16,8 @@ RUN apk add --no-cache \
 
 RUN /opt/venv/bin/python -c "import cv2, numpy, requests; print('OpenCV', cv2.__version__, 'NumPy', numpy.__version__)"
 
-COPY app.py /app/app.py
-COPY ui.html /app/ui.html
+COPY *.py /app/
+COPY ui.html ui*.js /app/
 COPY LICENSE NOTICE /app/
 COPY run.sh /run.sh
 RUN chmod a+x /run.sh

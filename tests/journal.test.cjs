@@ -39,6 +39,9 @@ async function setup(t, intercept = async () => false, viewport = {width: 800, h
     const method = route.request().method();
     if (await intercept(route, url, method, bakes)) return;
     if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: ui});
+    if (/^\/ui(?:-common|-journal|-camera|-calculators|-forecast)?\.js$/.test(url.pathname)) {
+      return route.fulfill({contentType: 'text/javascript', path: join(__dirname, '../sourdough_monitor', url.pathname.slice(1))});
+    }
     if (url.pathname === '/api/config') return route.fulfill({json: {
       active_bake_id: 'active', camera_source: 'snapshot',
       roi_x_pct: 30, roi_y_pct: 10, roi_width_pct: 40, roi_height_pct: 85,
@@ -124,4 +127,35 @@ test('detection preview uses the unsaved ROI without a write request', async t =
   await page.getByRole('button', {name: 'Testa detektion'}).click();
   await page.getByText('Testresultat', {exact: true}).waitFor();
   assert.deepEqual(requests, [{method: 'GET', x: '20', width: '40'}]);
+});
+
+test('fermentation forecast displays measurements and accepts preset and custom targets', async t => {
+  const targets = [];
+  const now = Date.now() / 1000;
+  const {page} = await setup(t, async (route, url) => {
+    if (url.pathname !== '/api/forecast') return false;
+    const target = Number(url.searchParams.get('target'));
+    targets.push(target);
+    await route.fulfill({json: {
+      status: 'ready',
+      observed: [{at: now - 1200, rise: 0}, {at: now, rise: 10}],
+      projected: [{at: now, rise: 10}, {at: now + 3600, rise: target}],
+      target_at: now + 3600,
+      reached: false,
+    }});
+    return true;
+  }, {width: 320, height: 800});
+
+  await page.getByRole('button', {name: 'Jäsning', exact: true}).click();
+  await page.getByText(/^\+50 % beräknas nås/).waitFor();
+  const chart = page.getByRole('img', {name: 'Höjdökning i procent över tid'});
+  assert.ok((await chart.boundingBox()).width < 320);
+  assert.ok(await chart.evaluate(canvas => canvas.getContext('2d')
+    .getImageData(0, 0, canvas.width, canvas.height).data.some(channel => channel > 0)));
+  await page.getByRole('button', {name: 'Fördubbling'}).click();
+  await page.getByText(/^\+100 % beräknas nås/).waitFor();
+  await page.getByLabel('Jäsmål (% ökning)').fill('75');
+  await page.getByRole('button', {name: 'Visa mål'}).click();
+  await page.getByText(/^\+75 % beräknas nås/).waitFor();
+  assert.deepEqual(targets, [50, 100, 75]);
 });
